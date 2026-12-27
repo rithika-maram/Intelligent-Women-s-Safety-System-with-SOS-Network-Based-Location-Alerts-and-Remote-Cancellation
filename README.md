@@ -61,37 +61,7 @@ The system can send an SMS alert, initiate a voice call and request location inf
 
 The following diagram shows the functional relationship between the controller, input devices, peripherals and cellular network.
 
-```mermaid
-flowchart TB
-    P["Power Supply"] --> MCU
-
-    subgraph INPUT["Input and User Interface"]
-        KP["4×4 Matrix Keypad"]
-        SOS["SOS Switch"]
-        MENU["Menu Switch"]
-    end
-
-    subgraph CONTROL["Main Controller"]
-        MCU["LPC2148 ARM7<br/>Embedded C Firmware"]
-    end
-
-    subgraph PERIPHERALS["Connected Peripherals"]
-        LCD["16×2 LCD"]
-        RTC["RTC Module"]
-        EEPROM["AT24C256 EEPROM"]
-        GSM["SIMCom A7670C<br/>GSM Modem"]
-    end
-
-    KP --> MCU
-    SOS --> MCU
-    MENU --> MCU
-    MCU --> LCD
-    MCU <--> RTC
-    MCU <--> EEPROM
-    MCU <--> GSM
-    GSM <--> NET["Cellular Network"]
-    NET <--> CONTACTS["Configured Emergency Contacts"]
-```
+![System architecture diagram](Diagrams/system_architecture.svg)
 
 ### Main Hardware Blocks
 
@@ -217,23 +187,7 @@ git clone https://github.com/rithika-maram/Intelligent-Women-s-Safety-System-wit
 
 The firmware is divided into modules so that peripheral drivers and application-level functions are easier to maintain.
 
-```mermaid
-flowchart TB
-    APP["Main Application<br/>project_file.c"]
-    APP --> SOS["SOS Application<br/>sos.c"]
-    APP --> MENU["Menu and Settings<br/>menu.c / settings.c"]
-    APP --> GSM["GSM Driver<br/>gsm.c"]
-    APP --> LCD["LCD Driver<br/>lcd.c"]
-    APP --> KEYPAD["Keypad Driver<br/>kpm.c"]
-    APP --> RTC["RTC Functions<br/>rtc.c"]
-    APP --> EEPROM["EEPROM and I²C<br/>eeprom.c / i2c_eeprom.c"]
-    GSM --> UART["UART Driver<br/>uart.c"]
-    MENU --> KEYPAD
-    MENU --> LCD
-    SOS --> GSM
-    SOS --> RTC
-    SOS --> EEPROM
-```
+![Firmware architecture diagram](Diagrams/firmware_architecture.svg)
 
 ### Firmware Module Summary
 
@@ -258,35 +212,7 @@ flowchart TB
 
 The following flowchart summarizes the normal operation and SOS handling sequence.
 
-```mermaid
-flowchart TD
-    A([Power ON]) --> B["Initialize LPC2148 and peripherals"]
-    B --> C["Read stored configuration"]
-    C --> D["Initialize GSM modem and check network"]
-    D --> E["Display system status on LCD"]
-    E --> F{"User input?"}
-
-    F -->|"Menu switch"| G["Enter menu / PIN flow"]
-    G --> H{"PIN accepted?"}
-    H -->|"No"| F
-    H -->|"Yes"| I["Configure available settings"]
-    I --> J["Save settings"]
-    J --> F
-
-    F -->|"SOS switch"| K["Start SOS session"]
-    K --> L["Generate / identify session code"]
-    L --> M["Request cellular-network location"]
-    M --> N["Send emergency SMS"]
-    N --> O["Initiate configured call operation"]
-    O --> P["Continue periodic updates"]
-    P --> Q{"Incoming command or local cancel?"}
-    Q -->|"STATUS + valid code"| R["Send session status"]
-    R --> P
-    Q -->|"STOP + valid code"| S["Stop SOS session"]
-    Q -->|"Local cancel + valid PIN"| S
-    Q -->|"No valid cancellation"| P
-    S --> F
-```
+![SOS operating workflow flowchart](Diagrams/sos_workflow.svg)
 
 ### SOS Alert Sequence
 
@@ -379,8 +305,6 @@ The firmware includes EEPROM-related modules for communicating with the device a
 ---
 
 ## Test Checklist
-
-Record the actual result from the hardware. Mark a test as passed only after it has been performed.
 
 | Test | Expected Result |
 |---|---|
@@ -505,16 +429,29 @@ Intelligent-Womens-Safety-System/
 
 ## Project Photos
 
-The [`Output_Photos/`](Output_Photos/) folder contains photographs of the LCD messages and system outputs captured during project testing.
+The following photographs show selected LCD messages captured during project testing. The complete categorized gallery is available in the [Output Photos README](Output_Photos/README.md).
 
-Refer to the [Output Photos README](Output_Photos/README.md) for the categorized photographs and their descriptions.
+| System initialization | GSM modem initialization |
+|---|---|
+| ![System ready message](Output_Photos/System_Initialization/initial_system_info.jpeg) | ![GSM initialization display](Output_Photos/System_Initialization/gsm_initialization.jpeg) |
+
+| Cellular network check | Normal running display |
+|---|---|
+| ![Network check display](Output_Photos/System_Initialization/network_check.jpeg) | ![Running display with time](Output_Photos/LCD_Menu/running_display.jpeg) |
+
+| RTC time display | SOS alert and remote cancellation output |
+|---|---|
+| ![RTC time display](Output_Photos/RTC_Display/time_menu.jpeg) | ![SOS alert and cancellation message](Output_Photos/SOS_Alerts/final_sos_message.jpeg) |
+
+*The SMS output image contains a session identifier and approximate location coordinates. Review or replace it with a redacted copy before keeping it publicly visible.*
 
 ---
 
 ## Author
 
 **Ritika Maram**  
-B.Tech — Electronics and Communication Engineering
+B.Tech — Electronics and Communication Engineering  
+Bhoj Reddy Engineering College for Women
 
 ---
 
