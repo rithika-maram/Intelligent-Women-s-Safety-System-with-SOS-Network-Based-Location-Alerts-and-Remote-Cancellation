@@ -1,425 +1,218 @@
 # Intelligent Women's Safety System
-### One-Touch SOS • Network-Based Location Alerts • Remote Cancellation
+### One-Touch SOS | GSM Emergency Alerts | Network-Based Location | Remote Cancellation
 
-![Platform](https://img.shields.io/badge/Platform-LPC2148%20ARM7-blue)
-![Modem](https://img.shields.io/badge/Modem-SIMCom%20A7670C-orange)
+![Platform](https://img.shields.io/badge/Controller-LPC2148%20ARM7-blue)
 ![Language](https://img.shields.io/badge/Language-Embedded%20C-orange)
-![IDE](https://img.shields.io/badge/IDE-Keil%20%C2%B5Vision-green)
-![Status](https://img.shields.io/badge/Status-Educational%20Prototype-brightgreen)
+![Modem](https://img.shields.io/badge/Communication-SIMCom%20A7670C-green)
+![IDE](https://img.shields.io/badge/IDE-Keil%20µVision-purple)
+![Project](https://img.shields.io/badge/Type-Embedded%20Systems-lightgrey)
 
-A smartphone-independent emergency alert prototype built with the **LPC2148 (ARM7TDMI-S)** microcontroller and a **SIMCom A7670C 4G modem**. Holding a dedicated SOS switch starts an alert session: the device obtains an approximate cellular-network location, sends SMS alerts with an RTC timestamp and map link to saved contacts, and places a voice call. Periodic updates continue until the session is stopped through an authenticated SMS command or local PIN-protected cancellation.
+An embedded emergency-alert prototype built around the **LPC2148 ARM7 microcontroller**. A dedicated SOS switch starts an alert session. The firmware uses a **SIMCom A7670C GSM modem** to send SMS alerts and place calls, and requests an approximate location using the cellular network. The system also provides an LCD menu, RTC-based timestamps, EEPROM-backed settings and SMS-based remote control.
 
-> **Safety note:** This is an educational embedded-systems prototype, not a certified personal-safety or life-safety product. Cellular location can be inaccurate or unavailable, SMS delivery is not guaranteed, and the system cannot guarantee that assistance will arrive. Do not rely on it as the sole emergency-safety measure.
+> **Safety notice:** This is an educational prototype, not a certified personal-safety device. Cellular location may be inaccurate or unavailable, and SMS or calls may fail because of network, SIM, power or service conditions. Do not rely on this prototype as the only way to obtain emergency assistance.
 
-## Contents
+---
 
-- [Project Overview](#project-overview)
-- [Features](#features)
-- [Hardware and Software](#hardware-and-software)
-- [Pin Mapping](#pin-mapping)
-- [Circuit Connections](#circuit-connections)
-- [Getting Started](#getting-started)
-- [Firmware Architecture](#firmware-architecture)
-- [Operating Workflow](#operating-workflow)
-- [Menu and Keypad](#menu-and-keypad)
-- [SMS Commands and Modem Operation](#sms-commands-and-modem-operation)
-- [EEPROM Storage](#eeprom-storage)
-- [Test Checklist](#test-checklist)
-- [Troubleshooting](#troubleshooting)
-- [Project Structure](#project-structure)
-- [Technical Specifications](#technical-specifications)
-- [Limitations and Future Work](#limitations-and-future-work)
-- [Author](#author)
+## At a Glance
 
-## Project Overview
-
-In an emergency, unlocking a phone and opening an application may take time. This project uses a dedicated hardware switch to initiate an SOS session. The LPC2148 coordinates the keypad, LCD, RTC, EEPROM and GSM modem.
-
-| Subsystem | Purpose |
+| Item | Description |
 |---|---|
-| LPC2148 ARM7 | Main controller and firmware execution |
-| SIMCom A7670C | SMS, voice calls and cellular-network location |
-| AT24C256 EEPROM | Persistent storage for contact numbers and message interval |
-| RTC | Timestamp for alerts and status updates |
-| 16×2 LCD | System state, clock, menu and error messages |
-| 4×4 keypad | PIN entry, contact configuration and RTC/settings input |
-| SW2 | SOS trigger and local cancellation hold |
-| SW1 | PIN-protected configuration menu |
+| Controller | NXP LPC2148 (ARM7) |
+| Programming language | Embedded C |
+| GSM modem | SIMCom A7670C |
+| User input | 4×4 matrix keypad and control switches |
+| Display | 16×2 LCD |
+| Timekeeping | RTC module |
+| Non-volatile storage | AT24C256 EEPROM |
+| Development environment | Keil µVision 4 |
+| Location method | Cellular-network-based location; not GPS |
 
-## Features
+## What the System Does
 
-- **Dedicated SOS trigger:** Hold SW2 for approximately 1.5 seconds; a short press does not start an SOS.
-- **Location-aware alert:** Sends a timestamp and a Google Maps link based on the modem's network-location response.
-- **Voice call:** Calls the primary contact; the secondary contact is attempted according to the firmware's call flow.
-- **Periodic updates:** Repeats location update SMS messages at a configurable interval.
-- **Authenticated remote control:** Saved contacts can send `STOP <code>` to stop an active session or `STATUS <code>` to request status.
-- **Local cancellation:** Hold SW2 for approximately 5 seconds and enter the administrator PIN.
-- **Protected configuration:** SW1 opens the PIN-protected menu for contact numbers, RTC and message interval.
-- **Non-volatile settings:** Contact numbers and the message interval are stored in the AT24C256 EEPROM.
-- **LCD feedback:** Displays modem, EEPROM, menu and SOS status.
+- **Starts an SOS session:** A dedicated switch is used to initiate an emergency alert.
+- **Sends emergency SMS alerts:** The modem sends alert messages to the configured contacts.
+- **Shares an approximate location:** The firmware requests a network-based location and includes an available map link in the alert.
+- **Places a voice call:** The GSM modem is used to call the configured contact sequence.
+- **Sends periodic updates:** Location/status messages can be sent at the configured interval.
+- **Supports remote commands:** An authorized contact can request status or stop an active session using the session code.
+- **Supports local cancellation:** The user can cancel an active session through the local switch and PIN-protected flow.
+- **Provides menu-based configuration:** The keypad and LCD are used to configure contacts, RTC information and message interval.
+- **Retains settings:** Contact details and configuration values are stored in external EEPROM.
 
-## Hardware and Software
+---
 
-### Hardware
+## System Architecture
 
-| Component | Purpose / Notes |
-|---|---|
-| LPC2148 development board | ARM7TDMI-S controller; 12 MHz crystal |
-| SIMCom A7670C 4G module | SIM with SMS/voice service and antenna |
-| AT24C256 EEPROM | I²C storage, address `0x50` |
-| 16×2 LCD | HD44780-compatible, 8-bit data interface |
-| 4×4 matrix keypad | PIN and configuration input |
-| Two push buttons | SW1 menu and SW2 SOS |
-| Modem power supply | Separate supply capable of handling modem current peaks (approximately 2 A peak as a design allowance) |
-| Pull-up resistors | I²C SDA/SCL |
-| LCD potentiometer | Contrast adjustment |
-| Level shifter | Use where required by the modem UART electrical levels |
-
-### Software
-
-- Keil µVision / MDK-ARM — firmware development and build
-- Flash Magic — LPC2148 programming
-- Serial terminal — modem AT-command testing
-
-## System Block Diagram
-
-The diagram below shows the main hardware units and how they interface with the LPC2148 controller.
+The LPC2148 coordinates the user-input devices and connected peripherals. The GSM modem provides the communication path to the cellular network and the configured emergency contacts.
 
 ```mermaid
 flowchart TB
-    POWER[Power Supply]
-    subgraph INPUTS[Input and User Interface]
-        SW2[SW2 - SOS Switch]
-        SW1[SW1 - Menu Switch]
-        KP[4x4 Matrix Keypad]
-    end
-    subgraph CONTROLLER[Main Controller]
-        MCU[LPC2148 ARM7 Microcontroller]
-    end
-    subgraph PERIPHERALS[Connected Peripherals]
-        LCD[16x2 LCD]
-        RTC[RTC Module]
-        EEPROM[AT24C256 EEPROM]
-        MODEM[SIMCom A7670C 4G Modem]
-    end
-    CONTACTS[Saved Emergency Contacts]
-    NETWORK[Cellular Network]
-    MAP[Network Location / Map Link]
+    P[Power Supply] --> MCU
 
-    POWER --> MCU
-    POWER --> MODEM
-    SW2 -->|EINT2 / P0.7| MCU
-    SW1 -->|EINT3 / P0.9| MCU
-    KP -->|GPIO P1.16-P1.23| MCU
-    MCU -->|GPIO P0.4-P0.6 and P0.16-P0.23| LCD
-    MCU <-->|I2C P0.2 / P0.3| EEPROM
-    MCU <-->|RTC interface| RTC
-    MCU <-->|UART0 P0.0 / P0.1| MODEM
-    MODEM <-->|SMS and voice calls| NETWORK
-    NETWORK --> MAP
-    MODEM -->|SOS SMS / status| CONTACTS
-    CONTACTS -->|STOP / STATUS SMS| MODEM
+    subgraph INPUTS["User Input"]
+        KP["4×4 Matrix Keypad"]
+        SOS["SOS Switch"]
+        MENU["Menu Switch"]
+    end
+
+    subgraph CONTROL["Main Controller"]
+        MCU["LPC2148 ARM7<br/>Embedded C Firmware"]
+    end
+
+    subgraph DEVICES["Connected Peripherals"]
+        LCD["16×2 LCD"]
+        RTC["RTC Module"]
+        EEPROM["AT24C256 EEPROM"]
+        GSM["SIMCom A7670C<br/>GSM Modem"]
+    end
+
+    KP --> MCU
+    SOS --> MCU
+    MENU --> MCU
+
+    MCU --> LCD
+    MCU <--> RTC
+    MCU <--> EEPROM
+    MCU <--> GSM
+
+    GSM <--> NET["Cellular Network"]
+    NET --> CONTACTS["Configured Emergency Contacts"]
+    CONTACTS -->|"STOP / STATUS SMS"| NET
 ```
 
-**Signal summary:** SW2 and SW1 provide the SOS and menu events; the keypad is used for PIN and configuration entry; the LCD displays system feedback; I²C connects the EEPROM; UART0 connects the GSM modem. The modem uses the cellular network for messaging, calls and network-based location.
+### Main Hardware Blocks
 
-## Pin Mapping
-
-| Function | LPC2148 pin | Direction / Use |
-|---|---|---|
-| Modem RXD ← TXD0 | P0.0 | UART0 transmit |
-| Modem TXD → RXD0 | P0.1 | UART0 receive |
-| EEPROM SCL | P0.2 | I²C clock |
-| EEPROM SDA | P0.3 | I²C data |
-| LCD RW | P0.4 | Output |
-| LCD RS | P0.5 | Output |
-| LCD EN | P0.6 | Output |
-| SW2 SOS | P0.7 | EINT2 input |
-| SW1 menu | P0.9 | EINT3 input |
-| LCD D0–D7 | P0.16–P0.23 | 8-bit data output |
-| Keypad rows R0–R3 | P1.16–P1.19 | Output |
-| Keypad columns C0–C3 | P1.20–P1.23 | Input |
-
-## Circuit Connections
-
-### GSM modem
-
-| LPC2148 | A7670C |
+| Block | Role |
 |---|---|
-| P0.0 / TXD0 | RXD |
-| P0.1 / RXD0 | TXD |
-| GND | GND — common ground is required |
-| Separate regulated supply | Modem power input; size for transmit/call current peaks |
-| SIM and antenna | Install as required by the module |
+| LPC2148 ARM7 | Executes the firmware and coordinates system operation. |
+| 4×4 matrix keypad | Accepts PIN entries and menu/configuration input. |
+| SOS and menu switches | Provide dedicated SOS and menu-control inputs. |
+| 16×2 LCD | Displays startup information, menu options and system status. |
+| SIMCom A7670C | Handles SMS, voice-call and cellular-network location operations. |
+| RTC module | Supplies date and time information for the system. |
+| AT24C256 EEPROM | Stores configured contact details and settings. |
 
-Check the exact A7670C carrier-board voltage and UART-level requirements before connecting it. Do not power the modem from an unsuitable LPC2148 board pin.
+*Use the actual circuit/wiring documentation for physical pin connections. The diagram above is a functional overview, not a wiring schematic.*
 
-### EEPROM and switches
+---
 
-| Connection | Destination |
-|---|---|
-| P0.2 / P0.3 | EEPROM SCL / SDA |
-| SDA and SCL | Appropriate pull-ups to the I²C logic supply |
-| EEPROM A0, A1, A2 | GND for address `0x50` |
-| EEPROM WP | GND when firmware writes are required |
-| P0.7 | SW2 connected to GND |
-| P0.9 | SW1 connected to GND |
-
-### LCD and keypad
-
-| LPC2148 | Destination |
-|---|---|
-| P0.16–P0.23 | LCD D0–D7 |
-| P0.5 / P0.4 / P0.6 | LCD RS / RW / EN |
-| P1.16–P1.19 | Keypad rows 0–3 |
-| P1.20–P1.23 | Keypad columns 0–3 |
-
-## Getting Started
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/Sarma-Doranala/Intelligent-Women-s-Safety-System-with-SOS-Network-Based-Location-Alerts-and-Remote-Cancellation.git
-```
-
-### 2. Build the firmware
-
-1. Open `GSM project.uvproj` in Keil µVision, if included in the checked-out project.
-2. Confirm the target device and peripheral configuration for the LPC2148.
-3. Ensure all required source and header files are included in the project.
-4. Enable **Create HEX File** in the target output settings.
-5. Build the project and resolve any compiler or linker errors.
-
-### 3. Flash the controller
-
-1. Put the LPC2148 board into ISP mode.
-2. Connect the programming serial interface.
-3. Use Flash Magic to program the generated HEX file.
-4. Reset the board and observe the LCD start-up messages.
-
-### 4. Configure before testing
-
-- Replace the factory default primary contact number with the intended number using the protected menu.
-- Configure the secondary number, if used.
-- Set and verify the RTC.
-- Review the message interval and administrator PIN in the source before deployment or demonstration.
-- Confirm the modem has a working SIM, antenna, adequate power and network registration.
-
-### 5. First-use sequence
-
-| Step | Action | Expected indication |
-|---|---|---|
-| 1 | Power the modem and allow it to boot; then power the controller | GSM initialization and readiness messages |
-| 2 | Wait for EEPROM check | EEPROM status is displayed |
-| 3 | Press SW1 and enter the configured PIN; press `#` to confirm | Access granted and main menu |
-| 4 | Open NUMBER and configure PRIMARY and SECONDARY | Updated confirmation after storage verification |
-| 5 | Open RTC and set time, day and date | LCD clock reflects the configured time |
-| 6 | Hold SW2 for about 1.5 seconds | SOS session starts |
-| 7 | Verify the contact receives the alert | SMS includes session information and location status/link |
-| 8 | Reply with `STOP <code>` from a saved contact | SOS stops and confirmation is sent |
-
-## Firmware Architecture
-
-| Module | Files | Responsibility |
-|---|---|---|
-| Main application | `project_file.c` | Initialization, main loop, SOS trigger handling |
-| External interrupts | `eint.c`, `eint.h` | EINT2 and EINT3 event flags |
-| SOS session | `sos.c`, `sos.h` | Session lifecycle, alerts, updates and cancellation |
-| GSM modem | `gsm.c`, `gsm.h` | AT commands, SMS, calls, network and location operations |
-| UART | `uart.c`, `uart.h`, `uart_defines.h` | UART0 transmit/receive and receive buffering |
-| Menu | `menu.c`, `menu.h` | PIN validation and configuration navigation |
-| Contact management | `number_menu.c`, `number_menu.h` | Primary/secondary number entry and viewing |
-| Settings | `settings.c`, `settings.h` | EEPROM defaults and message interval |
-| RTC | `rtc.c`, `rtc.h`, `rtc_menu.c`, `rtc_menu.h` | Time, day and date functions |
-| I²C / EEPROM | `i2c.c`, `i2c_eeprom.c`, `eeprom.c` and headers | I²C transactions and EEPROM access |
-| Keypad / LCD | `kpm.c`, `lcd.c` and headers | Key scanning and display driver |
-| Common support | `delay.c`, `defines.h`, `types.h` | Delay routines, definitions and data types |
-
-The interrupt handlers should remain short: they set event flags, while the main application handles longer operations. The documented VIC arrangement is EINT2 in slot 0, EINT3 in slot 1 and UART0 receive in slot 2.
-
-## Operating Workflow
-
-### Start-up
+## How It Works
 
 ```mermaid
 flowchart TD
-    A[Power on] --> B[Initialize LCD, keypad, I2C, RTC, UART and interrupts]
-    B --> C[Initialize EEPROM settings]
-    C --> D[Initialize and check GSM modem]
-    D --> E[Display system status and RTC clock]
-    E --> F[Main application loop]
-    F --> G{SOS event?}
-    G -- Yes --> H[Validate SW2 hold]
-    H --> I[Start SOS session]
-    G -- No --> J{Menu event?}
-    J -- Yes --> K[PIN validation and menu]
-    J -- No --> L[Run SOS task and refresh display]
-    I --> L
-    K --> L
-    L --> F
+    A([Power ON]) --> B[Initialize controller and peripherals]
+    B --> C[Load stored settings from EEPROM]
+    C --> D[Initialize GSM modem and check network]
+    D --> E[Display system status on LCD]
+    E --> F{{Wait for user input}}
+
+    F -->|Menu switch| G[Request PIN]
+    G --> H{PIN valid?}
+    H -->|Yes| I[Open configuration menu]
+    H -->|No| F
+    I --> J[Update contacts, RTC or message interval]
+    J --> F
+
+    F -->|SOS switch| K[Check SOS activation]
+    K --> L[Start SOS session]
+    L --> M[Request network-based location]
+    M --> N[Send alert SMS and place call]
+    N --> O[Send periodic updates while session is active]
+    O --> Q{Cancellation or status command?}
+    Q -->|Valid STOP command| R[Stop SOS session]
+    Q -->|Local cancellation and PIN| R
+    Q -->|STATUS command| S[Send session status]
+    S --> O
+    Q -->|No command| O
+    R --> F
 ```
 
-### SOS session
+### SOS Alert Sequence
 
-1. SW2 generates the SOS interrupt event.
-2. The main application debounces the input and checks the hold duration.
-3. If the hold is long enough, the firmware reads the configured contacts.
-4. A session code is generated and the SOS session becomes active.
-5. The modem checks network availability and requests a network-based location.
-6. The firmware sends the initial SMS and places the configured call sequence.
-7. While active, the SOS task processes incoming commands and sends updates when the configured interval elapses.
+1. The user activates the dedicated SOS switch.
+2. The firmware validates the switch input and starts an SOS session.
+3. A session code is created for the active session.
+4. The modem checks network availability and requests a cellular-network location.
+5. The firmware sends an SOS SMS containing available session, timestamp and location information.
+6. The configured call sequence is initiated.
+7. Periodic updates continue while the session remains active.
+8. The session ends after a valid remote cancellation command or the local cancellation procedure.
 
-### Stopping an SOS
+---
 
-- **Remote:** a message from a saved contact containing the correct `STOP <code>` command stops the session.
-- **Local:** hold SW2 for approximately 5 seconds, then enter the administrator PIN.
-- **Status request:** a saved contact can send `STATUS <code>` to request the current session information.
+## SMS Commands
 
-## Menu and Keypad
+The session code included in the alert is used with the commands below.
 
-The keypad is a 4×4 matrix:
-
-| | Column 0 | Column 1 | Column 2 | Column 3 |
-|---|---:|---:|---:|---:|
-| Row 0 | 1 | 2 | 3 | / |
-| Row 1 | 4 | 5 | 6 | * |
-| Row 2 | 7 | 8 | 9 | - |
-| Row 3 | C | 0 | # | + |
-
-- `#` confirms an entry when the required digits have been entered.
-- `*` deletes the last entered digit.
-- The documented PIN flow allows three failed attempts followed by a 30-second lockout.
-
-| Menu | Options |
+| SMS command | Purpose |
 |---|---|
-| Main menu | NUMBER, RTC, MSG GAP, EXIT |
-| NUMBER | PRIMARY, SECONDARY, VIEW, RETURN |
-| RTC | TIME, DAY, DATE, EXIT |
-| MSG GAP | CHANGE, VIEW, RETURN |
+| `STOP <session_code>` | Requests cancellation of the active SOS session. |
+| `STATUS <session_code>` | Requests the current SOS session status. |
 
-The configuration menu is blocked while an SOS session is active.
+The firmware validates the sender and session code before accepting a remote command. Do not publish real phone numbers, PINs or active session codes in screenshots or source files.
 
-## SMS Commands and Modem Operation
-
-### Contact commands
-
-| Incoming SMS | Expected behavior |
-|---|---|
-| `STOP <code>` | Stops the active SOS when sender and session code are valid |
-| `STATUS <code>` | Returns session status and latest available location information |
-| Incorrect code or unknown sender | Command is rejected; SOS remains active |
-
-The session code shown in the alert must be used in the command. Do not publish real contact numbers or active session codes in screenshots or documentation.
-
-### Example alert format
+### Example Alert Format
 
 ```text
 SOS ALERT! HELP NEEDED.
-ID:<session-code>
-TIME:<time> <date>
-LOC:<map-link-or-LOCATION-UNAVAILABLE>
-REPLY STOP <session-code> TO STOP.
+ID: <session_code>
+TIME: <time and date>
+LOC: <map link or location unavailable>
+REPLY STOP <session_code> TO STOP.
 ```
 
-### AT-command operations
+---
 
-| Operation | Example command |
-|---|---|
-| Check modem response | `AT` |
-| Disable command echo | `ATE0` |
-| Set SMS text mode | `AT+CMGF=1` |
-| Configure new-message indications | `AT+CNMI=2,1,0,0,0` |
-| Check network registration | `AT+CEREG?` / `AT+CREG?` |
-| Request network location | `AT+CLBS=1` |
-| Send SMS | `AT+CMGS="<destination>"` followed by message and Ctrl-Z |
-| Place a call | `ATD<destination>;` |
-| End a call | `ATH` |
+## Hardware and Development Tools
 
-The firmware expects the modem's location response to be parsed according to the module firmware's response format. Verify this against the actual A7670C module before relying on the map link.
+### Hardware
 
-## EEPROM Storage
+- LPC2148 ARM7 development board
+- SIMCom A7670C GSM modem with SIM and antenna
+- AT24C256 I²C EEPROM
+- 16×2 LCD
+- 4×4 matrix keypad
+- SOS and menu switches
+- RTC module
+- Suitable regulated power supplies and interface connections
 
-The project uses an AT24C256 I²C EEPROM at address `0x50`. The README's documented storage layout is:
+### Software and Tools
 
-| Address | Size | Contents |
-|---|---:|---|
-| `0x0000` | 11 bytes | Primary number (10 digits and terminator) |
-| `0x0010` | 11 bytes | Secondary number |
-| `0x0020` | 4 bytes | Settings marker, message interval and checksum |
-| `0x7FF0` | 1 byte | Spare byte used by start-up write test |
+- Keil µVision 4 — firmware development
+- Embedded C — application and peripheral drivers
+- Flash Magic — LPC2148 programming
+- Serial terminal — modem AT-command testing
 
-The number-save flow reads the stored value back and verifies it before showing the update confirmation. Check the firmware's current EEPROM definitions before changing addresses or record formats.
+**Power and interface note:** Use a suitable supply for the GSM modem and verify the exact carrier-board voltage and UART logic-level requirements before connecting it to the controller. Ensure a common ground where required.
 
-### Settings defaults
+---
 
-The current `settings.h` defines:
+## Firmware Organization
 
-| Setting | Value |
-|---|---:|
-| Minimum update interval | 30 seconds |
-| Maximum update interval | 600 seconds |
-| Default update interval | 45 seconds |
-| Factory primary-number placeholder | `9*********` |
+The firmware is separated into modules to keep peripheral drivers and application logic organized.
 
-The primary-number placeholder is masked in the source. Configure a real contact number through the device menu rather than committing personal phone numbers to the repository.
-
-## Test Checklist
-
-Record the actual hardware result for each test before describing it as passed.
-
-| ID | Test | Expected result |
+| Module | Main files | Responsibility |
 |---|---|---|
-| T01 | Open SW1 menu in standby | PIN prompt appears |
-| T02 | Change RTC | LCD displays configured time/date |
-| T03 | Save primary number and power-cycle | Number is retained in EEPROM |
-| T04 | Short tap on SW2 | No SOS starts |
-| T05 | Hold SW2 for required duration | SOS starts and initial SMS is attempted |
-| T06 | Wait for configured interval | Update SMS is attempted |
-| T07 | Send valid `STOP <code>` from a saved contact | SOS stops and confirmation is sent |
-| T08 | Send command from unknown number or with wrong code | Command is rejected |
-| T09 | Send valid `STATUS <code>` | Status response is returned |
-| T10 | Test unavailable network location | Clear unavailable/last-known status is reported |
-| T11 | Test with no network | Failure/retry status is handled |
-| T12 | Press SW1 during active SOS | Configuration menu remains blocked |
-| T13 | Perform local cancel with valid PIN | SOS stops and cancellation is reported |
+| Main application | `project_file.c` | System initialization and main application flow |
+| SOS handling | `sos.c`, `sos.h` | SOS session, alerts, updates and cancellation |
+| GSM communication | `gsm.c`, `gsm.h` | Modem AT commands, SMS, calls and network operations |
+| UART | `uart.c`, `uart.h` | Serial communication with the modem |
+| External interrupts | `eint.c`, `eint.h` | Switch interrupt handling |
+| Keypad | `kpm.c`, `kpm.h` | Matrix keypad scanning |
+| LCD | `lcd.c`, `lcd.h` | LCD initialization and display functions |
+| Menu and contacts | `menu.c`, `number_menu.c` and headers | PIN flow and contact configuration |
+| RTC | `rtc.c`, `rtc_menu.c` and headers | Time/date functions and RTC menu |
+| I²C and EEPROM | `i2c.c`, `i2c_eeprom.c`, `eeprom.c` and headers | I²C communication and non-volatile storage |
+| Settings | `settings.c`, `settings.h` | Stored configuration and defaults |
+| Common support | `delay.c`, `defines.h`, `types.h` | Shared definitions and utility routines |
 
-## Troubleshooting
+---
 
-| Symptom | Checks |
-|---|---|
-| GSM not found | Cross TX/RX correctly, common ground, modem supply, boot time and PWRKEY if required |
-| No network | SIM activation, antenna connection, signal and network availability |
-| SMS/call failure | SIM service, balance, network registration and modem response |
-| Location unavailable | Test `AT+CLBS=1`, check network registration and verify the response format |
-| EEPROM not found | SDA/SCL wiring, pull-ups, power and A0–A2 address pins |
-| EEPROM write failure | Check WP is low and verify I²C wiring and supply |
-| SOS does not start | Hold SW2 for the full configured duration and verify a contact number is saved |
-| Modem resets during call | Use a separate supply capable of handling current peaks |
-| LCD is blank | Check LCD power, contrast potentiometer and data/control wiring |
-
-## Output Photos
-
-The `Output_Photos/` directory is reserved for actual hardware and LCD output photographs. Keep the original firmware files in the repository root unchanged.
-
-| Folder | Suggested contents |
-|---|---|
-| `Output_Photos/System_Initialization/` | Power-on, GSM initialization and EEPROM status |
-| `Output_Photos/LCD_Menu/` | Main menu, PIN entry and keypad screens |
-| `Output_Photos/RTC_Display/` | Time, day and date screens |
-| `Output_Photos/SOS_Alerts/` | SOS status, SMS alert and remote cancellation confirmation |
-
-When the photographs are uploaded, embed them here using relative Markdown paths, for example:
-
-```markdown
-![System initialization](Output_Photos/System_Initialization/initialization.jpg)
-```
-
-## Project Structure
-
-The source code is organized by file type. Each module remains a separate file so the firmware stays modular and easy to maintain.
+## Repository Structure
 
 ```text
-.
+Intelligent-Womens-Safety-System/
+│
 ├── C_Files/
 │   ├── project_file.c
 │   ├── gsm.c
@@ -436,81 +229,107 @@ The source code is organized by file type. Each module remains a separate file s
 │   ├── rtc.c
 │   ├── rtc_menu.c
 │   ├── settings.c
-│   ├── delay.c
-│   └── display_memu.c
+│   └── delay.c
+│
 ├── Header_Files/
-│   ├── defines.h
-│   ├── types.h
-│   ├── gsm.h
-│   ├── sos.h
-│   ├── uart.h
-│   ├── uart_defines.h
-│   ├── eint.h
-│   ├── i2c.h
-│   ├── i2c_defines.h
-│   ├── i2c_eeprom.h
-│   ├── eeprom.h
-│   ├── lcd.h
-│   ├── kpm.h
-│   ├── menu.h
-│   ├── number_menu.h
-│   ├── rtc.h
-│   ├── rtc_menu.h
-│   ├── settings.h
-│   ├── delay.h
-│   └── display_memu.h
+│   └── [Project header files]
+│
 ├── Output_Photos/
+│   └── README.md
+│
+├── Diagrams/
+│   └── [Project diagrams, if uploaded]
+│
 ├── GSM project.uvproj
 ├── Startup.s
 └── README.md
 ```
 
-**Keil project note:** The project file has been updated to point to source files inside `C_Files/` and to add `Header_Files/` to the C include search path. Open the updated `GSM project.uvproj` after cloning.
+---
 
-## Technical Specifications
+## Getting Started
 
-| Parameter | Documented configuration |
-|---|---|
-| Microcontroller | LPC2148 (ARM7TDMI-S) |
-| Crystal | 12 MHz |
-| Core / peripheral clock | 60 MHz / 15 MHz |
-| UART | UART0, 8N1; firmware documentation describes 115200 baud with 9600 fallback |
-| I²C | 100 kHz; AT24C256 at `0x50` |
-| External interrupts | EINT2 (SW2) and EINT3 (SW1) |
-| UART receive | Interrupt-driven |
-| SOS trigger hold | Approximately 1.5 seconds |
-| Local cancellation hold | Approximately 5 seconds plus PIN |
-| Message interval | 30–600 seconds; default 45 seconds |
-| Session code | 6 digits |
+### 1. Clone the repository
 
-## Limitations and Future Work
+```bash
+git clone https://github.com/rithika-maram/Intelligent-Women-s-Safety-System-with-SOS-Network-Based-Location-Alerts-and-Remote-Cancellation.git
+```
 
-### Known limitations
+### 2. Open and check the project
 
-- Cellular-network location is approximate and may be unavailable or stale.
-- Modem response formats and AT-command behavior must be verified against the exact module firmware.
-- Modem acceptance of an SMS does not prove delivery or that a recipient read it.
-- Blocking modem operations can temporarily delay keypad handling and incoming-command processing.
-- The administrator PIN and timer/RTC-derived session code are prototype-level mechanisms, not strong security.
-- An active SOS session may be lost after reset or power interruption if it is not persisted.
-- RTC backup power is needed to retain time through a power failure.
-- Network coverage, antenna placement, SIM service and SMS charges affect operation.
+1. Open the Keil project file if it is included in the repository.
+2. Confirm that the selected target device is **LPC2148**.
+3. Check that all C source files and header files are included in the project.
+4. Verify the startup file, memory settings and compiler configuration.
+5. Build the project and review any compiler or linker errors.
 
-### Future enhancements
+> **Keil project configuration:** Verify the target device in the supplied project file before building. Do not assume the project is ready to build for LPC2148 until the target and memory settings have been checked.
 
-- GNSS-based positioning where supported by the modem variant
-- Persistent SOS event logging and recovery after reset
-- CRC-protected, redundant EEPROM records
-- Secure PIN provisioning and stronger session-code generation
-- Non-blocking modem state machine
-- Buzzer, LED and battery-status feedback
-- Wearable enclosure, waterproofing and field testing
-- Acknowledgement-based escalation and monitoring dashboard
+### 3. Program and test
 
-## Author
-
-**Maram Rithika**  
+1. Generate the required output file from a successful Keil build.
+2. Program the LPC2148 board using a compatible programming method.
+3. Check LCD startup messages and peripheral initialization.
+4. Verify modem response and network registration.
+5. Configure the contacts and RTC before testing SOS operation.
+6. Test remote and local cancellation with controlled test contacts.
 
 ---
 
-*This repository documents an educational prototype. Validate hardware wiring, power requirements, firmware behavior and network performance on the actual board before any demonstration.*
+## Testing Checklist
+
+Record the actual result from the hardware before marking any test as passed.
+
+| Test | What to verify |
+|---|---|
+| Startup | LCD and peripheral initialization messages |
+| GSM modem | Modem responds to AT commands |
+| Network | Modem reports network registration when service is available |
+| EEPROM | Stored settings can be read back |
+| Keypad and menu | PIN entry and menu navigation work |
+| RTC | Configured date and time are displayed |
+| SOS activation | SOS session starts through the dedicated switch |
+| SMS alert | Configured contact receives the alert, where network service permits |
+| Location | Available network-based location is included, or unavailability is reported |
+| Periodic update | Updates follow the configured interval |
+| Remote cancellation | Valid `STOP` command ends the active session |
+| Status request | Valid `STATUS` command returns session information |
+| Local cancellation | Local cancellation procedure works with valid PIN |
+
+---
+
+## Limitations and Possible Enhancements
+
+### Current limitations
+
+- Cellular-network location is approximate and may be unavailable.
+- SMS and voice-call delivery depend on the modem, SIM, service and network.
+- The prototype is not a certified emergency-safety product.
+- A reset or power interruption may affect an active session.
+- The exact modem response and behaviour should be checked with the installed A7670C firmware.
+
+### Possible future enhancements
+
+- Add GNSS positioning if supported by the modem variant and hardware.
+- Add persistent SOS event logging and recovery.
+- Improve authentication and session-code generation.
+- Improve modem handling using a non-blocking state machine.
+- Add battery-status monitoring and low-battery alerts.
+- Develop a compact enclosure and perform extended field testing.
+
+---
+
+## Project Photos
+
+The [`Output_Photos/`](Output_Photos/) folder contains photographs documenting the LCD messages and system outputs captured during testing.
+
+See the [Output Photos README](Output_Photos/README.md) for the image categories and descriptions.
+
+## Author
+
+**Ritika Maram**  
+B.Tech — Electronics and Communication Engineering
+
+---
+
+*This repository is intended for educational and demonstration purposes. Verify the hardware connections, target configuration, power requirements and firmware behaviour on the actual board before testing.*
