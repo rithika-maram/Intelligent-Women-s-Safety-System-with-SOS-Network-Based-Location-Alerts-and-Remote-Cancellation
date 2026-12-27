@@ -291,13 +291,9 @@ The following are suggested checks for documenting a demonstration. Mark a test 
 
 ## Project Photos
 
-Hardware connection photographs and LCD output photographs will be added to the `Output_Photos/` folder.
+The `Output_Photos/` folder contains photographs documenting the hardware setup, system initialization, LCD menu operations, RTC display and SOS alert functionality.
 
-When the images are added, they can be displayed here using relative paths. For example:
-
-```markdown
-![Hardware setup](Output_Photos/hardware_setup.jpg)
-```
+Refer to the [Output Photos README](Output_Photos/README.md) to view the organized photographs and their descriptions.
 
 ## Author
 
