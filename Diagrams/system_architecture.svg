@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">Intelligent Women's Safety System - System Architecture</title>
+<desc id="desc">LPC2148 controller connected to keypad and switches, LCD, RTC, EEPROM and SIMCom modem, which communicates with the cellular network and emergency contacts.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fbff"/><stop offset="1" stop-color="#eef2ff"/></linearGradient>
+  <linearGradient id="ctrl" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#243b73"/><stop offset="1" stop-color="#3658a6"/></linearGradient>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#536987"/></marker>
+  <style>
+    .h{font:700 28px Arial,sans-serif;fill:#172554}.sub{font:16px Arial,sans-serif;fill:#52627a}
+    .group{fill:#fff;stroke:#cbd5e1;stroke-width:2}.gtitle{font:700 18px Arial,sans-serif;fill:#334155}
+    .node{fill:#fff;stroke:#8aa1c4;stroke-width:2}.nt{font:700 17px Arial,sans-serif;fill:#20304d}.ns{font:14px Arial,sans-serif;fill:#53657e}
+    .ct{font:700 22px Arial,sans-serif;fill:#fff}.cs{font:15px Arial,sans-serif;fill:#e5edff}
+    .line{fill:none;stroke:#536987;stroke-width:3;marker-end:url(#arrow)}
+    .label{font:13px Arial,sans-serif;fill:#52627a}
+  </style>
+</defs>
+<rect width="1200" height="760" rx="24" fill="url(#bg)"/>
+<text x="600" y="54" text-anchor="middle" class="h">SYSTEM ARCHITECTURE</text>
+<text x="600" y="82" text-anchor="middle" class="sub">Functional view of the LPC2148-based emergency alert prototype</text>
+
+<rect x="55" y="125" width="300" height="235" rx="18" class="group"/>
+<text x="205" y="158" text-anchor="middle" class="gtitle">INPUT &amp; USER INTERFACE</text>
+<rect x="88" y="184" width="234" height="54" rx="10" class="node"/><text x="205" y="217" text-anchor="middle" class="nt">4 × 4 Matrix Keypad</text>
+<rect x="88" y="258" width="108" height="64" rx="10" class="node"/><text x="142" y="285" text-anchor="middle" class="nt">SOS</text><text x="142" y="305" text-anchor="middle" class="ns">Switch</text>
+<rect x="214" y="258" width="108" height="64" rx="10" class="node"/><text x="268" y="285" text-anchor="middle" class="nt">Menu</text><text x="268" y="305" text-anchor="middle" class="ns">Switch</text>
+
+<rect x="420" y="155" width="360" height="225" rx="22" fill="url(#ctrl)" stroke="#1e3470" stroke-width="3"/>
+<text x="600" y="205" text-anchor="middle" class="ct">MAIN CONTROLLER</text>
+<text x="600" y="252" text-anchor="middle" class="ct">NXP LPC2148 ARM7</text>
+<text x="600" y="286" text-anchor="middle" class="cs">Embedded C application</text>
+<text x="600" y="322" text-anchor="middle" class="cs">SOS • Menu • Peripheral control</text>
+<text x="600" y="350" text-anchor="middle" class="cs">UART0 • I²C • GPIO / Interrupts</text>
+
+<rect x="845" y="125" width="300" height="385" rx="18" class="group"/>
+<text x="995" y="158" text-anchor="middle" class="gtitle">CONNECTED PERIPHERALS</text>
+<rect x="880" y="184" width="230" height="60" rx="10" class="node"/><text x="995" y="210" text-anchor="middle" class="nt">16 × 2 LCD</text><text x="995" y="230" text-anchor="middle" class="ns">Status and menu display</text>
+<rect x="880" y="260" width="230" height="60" rx="10" class="node"/><text x="995" y="286" text-anchor="middle" class="nt">RTC Module</text><text x="995" y="306" text-anchor="middle" class="ns">Date and time</text>
+<rect x="880" y="336" width="230" height="60" rx="10" class="node"/><text x="995" y="362" text-anchor="middle" class="nt">AT24C256 EEPROM</text><text x="995" y="382" text-anchor="middle" class="ns">Stored configuration</text>
+<rect x="880" y="412" width="230" height="70" rx="10" class="node"/><text x="995" y="440" text-anchor="middle" class="nt">SIMCom A7670C</text><text x="995" y="462" text-anchor="middle" class="ns">GSM modem • UART0</text>
+
+<path d="M355 270H410" class="line"/><text x="382" y="252" text-anchor="middle" class="label">GPIO</text>
+<path d="M780 270H835" class="line"/>
+<path d="M835 214H880" class="line"/><path d="M835 290H880" class="line"/><path d="M835 366H880" class="line"/><path d="M835 447H880" class="line"/>
+<path d="M995 482V555" class="line"/>
+<rect x="780" y="570" width="430" height="125" rx="18" class="group"/>
+<text x="995" y="605" text-anchor="middle" class="gtitle">CELLULAR COMMUNICATION</text>
+<rect x="815" y="625" width="165" height="48" rx="10" class="node"/><text x="897" y="655" text-anchor="middle" class="nt">Cellular Network</text>
+<rect x="1010" y="625" width="165" height="48" rx="10" class="node"/><text x="1092" y="646" text-anchor="middle" class="nt">Emergency</text><text x="1092" y="664" text-anchor="middle" class="ns">Contacts</text>
+<path d="M980 649H1000" class="line"/>
+<text x="600" y="485" text-anchor="middle" class="sub">Power supply and common ground are provided according to each module's requirements.</text>
+<rect x="65" y="570" width="625" height="125" rx="18" class="group"/>
+<text x="377" y="605" text-anchor="middle" class="gtitle">SYSTEM FUNCTIONS</text>
+<text x="377" y="640" text-anchor="middle" class="ns">One-touch SOS • SMS alerts • Voice-call alerts</text>
+<text x="377" y="665" text-anchor="middle" class="ns">Network-based location • Periodic updates • Remote STOP / STATUS</text>
+</svg>
