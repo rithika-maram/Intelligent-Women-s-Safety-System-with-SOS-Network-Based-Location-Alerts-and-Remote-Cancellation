@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1350" viewBox="0 0 1100 1350" role="img" aria-labelledby="title desc">
+<title id="title">SOS Operating Workflow</title>
+<desc id="desc">Startup and initialization, then idle monitoring. Menu inputs go through PIN validation and save settings. SOS activation starts a session, requests location, sends SMS and initiates a call, then continues periodic updates until valid remote or local cancellation.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fbff"/><stop offset="1" stop-color="#eef2ff"/></linearGradient>
+ <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#536987"/></marker>
+ <style>
+ .head{font:700 28px Arial,sans-serif;fill:#172554}.sub{font:16px Arial,sans-serif;fill:#52627a}
+ .box{fill:#fff;stroke:#8198bc;stroke-width:2}.blue{fill:#e8efff;stroke:#5475b8;stroke-width:2}.green{fill:#e6f7ef;stroke:#39966a;stroke-width:2}.orange{fill:#fff2df;stroke:#d89a3d;stroke-width:2}
+ .t{font:700 17px Arial,sans-serif;fill:#233451}.small{font:14px Arial,sans-serif;fill:#53657e}
+ .diamond{fill:#fff8e9;stroke:#d89a3d;stroke-width:2}.line{fill:none;stroke:#536987;stroke-width:2.6;marker-end:url(#arr)}.lab{font:13px Arial,sans-serif;fill:#52627a}
+ </style>
+</defs>
+<rect width="1100" height="1350" rx="24" fill="url(#bg)"/>
+<text x="550" y="52" text-anchor="middle" class="head">SOS OPERATING WORKFLOW</text>
+<text x="550" y="80" text-anchor="middle" class="sub">System initialization, user interaction and emergency alert handling</text>
+
+<rect x="390" y="115" width="320" height="58" rx="15" class="green"/><text x="550" y="151" text-anchor="middle" class="t">Power ON</text>
+<path d="M550 173V205" class="line"/>
+<rect x="345" y="205" width="410" height="70" rx="14" class="box"/><text x="550" y="234" text-anchor="middle" class="t">Initialize LPC2148 and peripherals</text><text x="550" y="257" text-anchor="middle" class="small">LCD • keypad • RTC • EEPROM • UART / GSM</text>
+<path d="M550 275V310" class="line"/>
+<rect x="365" y="310" width="370" height="60" rx="14" class="box"/><text x="550" y="346" text-anchor="middle" class="t">Read configuration and check modem/network</text>
+<path d="M550 370V405" class="line"/>
+<rect x="390" y="405" width="320" height="58" rx="14" class="blue"/><text x="550" y="440" text-anchor="middle" class="t">Display system status on LCD</text>
+<path d="M550 463V505" class="line"/>
+<path d="M550 505L680 570L550 635L420 570Z" class="diamond"/><text x="550" y="565" text-anchor="middle" class="t">User input?</text><text x="550" y="588" text-anchor="middle" class="small">Menu or SOS</text>
+
+<!-- menu branch -->
+<path d="M420 570H185V675" class="line"/><text x="295" y="555" class="lab">Menu switch</text>
+<rect x="55" y="675" width="260" height="58" rx="12" class="blue"/><text x="185" y="710" text-anchor="middle" class="t">Enter menu / PIN</text>
+<path d="M185 733V770" class="line"/>
+<path d="M185 770L285 825L185 880L85 825Z" class="diamond"/><text x="185" y="830" text-anchor="middle" class="t">PIN valid?</text>
+<path d="M85 825H35V930H185" class="line"/><text x="52" y="810" class="lab">No</text>
+<path d="M185 880V930" class="line"/><text x="198" y="910" class="lab">Yes</text>
+<rect x="55" y="930" width="260" height="58" rx="12" class="box"/><text x="185" y="965" text-anchor="middle" class="t">Configure available settings</text>
+<path d="M185 988V1025" class="line"/>
+<rect x="75" y="1025" width="220" height="54" rx="12" class="green"/><text x="185" y="1058" text-anchor="middle" class="t">Save settings</text>
+<path d="M185 1079V1120H550V635" class="line"/><text x="310" y="1108" class="lab">Return to monitoring</text>
+
+<!-- SOS branch -->
+<path d="M680 570H900V675" class="line"/><text x="790" y="555" class="lab">SOS switch</text>
+<rect x="770" y="675" width="260" height="58" rx="12" class="blue"/><text x="900" y="710" text-anchor="middle" class="t">Start SOS session</text>
+<path d="M900 733V770" class="line"/>
+<rect x="770" y="770" width="260" height="58" rx="12" class="box"/><text x="900" y="805" text-anchor="middle" class="t">Identify session code</text>
+<path d="M900 828V865" class="line"/>
+<rect x="770" y="865" width="260" height="58" rx="12" class="box"/><text x="900" y="900" text-anchor="middle" class="t">Request network location</text>
+<path d="M900 923V960" class="line"/>
+<rect x="770" y="960" width="260" height="58" rx="12" class="blue"/><text x="900" y="995" text-anchor="middle" class="t">Send emergency SMS</text>
+<path d="M900 1018V1055" class="line"/>
+<rect x="770" y="1055" width="260" height="58" rx="12" class="box"/><text x="900" y="1090" text-anchor="middle" class="t">Initiate configured call</text>
+<path d="M900 1113V1150" class="line"/>
+<rect x="770" y="1150" width="260" height="58" rx="12" class="orange"/><text x="900" y="1185" text-anchor="middle" class="t">Continue periodic updates</text>
+<path d="M770 1179H680V1245H550" class="line"/>
+<path d="M550 1245L665 1300L550 1345L435 1300Z" class="diamond"/><text x="550" y="1296" text-anchor="middle" class="t">Valid STOP SMS</text><text x="550" y="1317" text-anchor="middle" class="small">or local PIN cancel?</text>
+<path d="M435 1300H350V570H420" class="line"/><text x="363" y="1283" class="lab">No: keep session active</text>
+<path d="M665 1300H730" class="line"/><text x="682" y="1283" class="lab">Yes</text>
+<rect x="730" y="1268" width="300" height="58" rx="12" class="green"/><text x="880" y="1303" text-anchor="middle" class="t">Stop SOS session</text>
+</svg>
