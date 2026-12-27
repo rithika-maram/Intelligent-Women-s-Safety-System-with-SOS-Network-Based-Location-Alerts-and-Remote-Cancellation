@@ -43,7 +43,7 @@ Photographs showing the SOS trigger and the resulting message display.
 | Photograph | What it demonstrates |
 |---|---|
 | ![SOS interrupt](SOS_Alerts/sos_interrupt.jpeg) | SOS interrupt/trigger indication. |
-| ![Final SOS message](SOS_Alerts/final_sos_message.jpeg) | Final SOS message displayed by the system. |
+| SOS alert and cancellation output | The original screenshot is not embedded because it displays a session identifier and location coordinates. Add a redacted version before publishing. |
 
 ---
 
