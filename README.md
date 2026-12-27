@@ -439,11 +439,11 @@ The following photographs show selected LCD messages captured during project tes
 |---|---|
 | ![Network check display](Output_Photos/System_Initialization/network_check.jpeg) | ![Running display with time](Output_Photos/LCD_Menu/running_display.jpeg) |
 
-| RTC time display | SOS alert and remote cancellation output |
-|---|---|
-| ![RTC time display](Output_Photos/RTC_Display/time_menu.jpeg) | ![SOS alert and cancellation message](Output_Photos/SOS_Alerts/final_sos_message.jpeg) |
+| RTC time display |
+|---|
+| ![RTC time display](Output_Photos/RTC_Display/time_menu.jpeg) |
 
-*The SMS output image contains a session identifier and approximate location coordinates. Review or replace it with a redacted copy before keeping it publicly visible.*
+*The SOS SMS screenshot is kept out of this main gallery because it displays a session identifier and location coordinates. Add a redacted copy before publishing that image.*
 
 ---
 
